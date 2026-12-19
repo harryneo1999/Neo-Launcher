@@ -1,0 +1,39 @@
+name: Build NeoLauncher APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Unzip NeoLauncher source
+        run: |
+          mkdir -p src_project
+          unzip -o NeoLauncher-v1.0-NovaPrime-120fps-Android.zip -d src_project
+
+      - name: Build Debug APK
+        working-directory: src_project/NeoLauncher
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeoLauncher-v1.0-debug-apk
+          path: src_project/NeoLauncher/app/build/outputs/apk/debug/app-debug.apk
